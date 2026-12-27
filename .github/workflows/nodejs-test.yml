@@ -17,8 +17,8 @@ jobs:
     lint:
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v7
-            - uses: actions/setup-node@v7
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+            - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
                   node-version: lts/*
                   cache: npm
@@ -36,14 +36,19 @@ jobs:
                     - 22
                     - 24
                     - 26
-                    - lts/*
+                    - "lts/*"
 
         steps:
-            - uses: actions/checkout@v7
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
             - name: Use Node.js ${{ matrix.node }}
-              uses: actions/setup-node@v7
+              uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
               with:
                   node-version: ${{ matrix.node }}
                   cache: npm
             - run: npm ci
-            - run: npm run test
+            - run: npm run build --if-present
+            - name: Check the built command's interpreter
+              run: |
+                  test "$(head -n 1 "$(node -p 'require("./package.json").bin.readability')")" = '#!/usr/bin/env node'
+            - name: Run tests
+              run: npm run test:vi
