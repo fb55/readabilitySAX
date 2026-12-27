@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { decodeHTML } from "entities";
+
 import getURL from "../lib/get-url.js";
 
 interface CLIResult {

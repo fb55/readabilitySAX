@@ -1,5 +1,7 @@
 import { Writable } from "node:stream";
+
 import { Parser } from "htmlparser2";
+
 import Readability from "../readability-sax.js";
 import type {
     ArticleCallback,

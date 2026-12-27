@@ -1,11 +1,12 @@
 import { Client, errors, interceptors } from "undici";
-import WritableStream from "./writable-stream.js";
+
 import type {
     ArticleCallback,
     ArticleResult,
     OutputType,
     ReadabilitySettings,
 } from "./types.js";
+import WritableStream from "./writable-stream.js";
 
 interface RedirectContext {
     history?: URL[];

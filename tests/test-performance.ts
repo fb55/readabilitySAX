@@ -1,8 +1,10 @@
 import fs from "node:fs";
+
 import { Parser } from "htmlparser2";
+
 import { process as processReadableContent } from "../lib/index.js";
-import Readability from "../readability-sax.js";
 import type { ReadabilitySettings } from "../lib/types.js";
+import Readability from "../readability-sax.js";
 
 function benchmark(times: number, task: () => void): number {
     const start = Date.now();

@@ -1,8 +1,10 @@
-import { describe, expect, it, vi } from "vitest";
 import { once } from "node:events";
+
+import { describe, expect, it, vi } from "vitest";
+
+import type { ArticleResult } from "../lib/types.js";
 import WritableStream from "../lib/writable-stream.js";
 import Readability from "../readability-sax.js";
-import type { ArticleResult } from "../lib/types.js";
 
 const longHtml = `<html><body><article><p>${"Streaming parser coverage text. ".repeat(20)}</p></article></body></html>`;
 const shortHtml = "<html><body><p>Short</p></body></html>";

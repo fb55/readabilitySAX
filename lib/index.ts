@@ -1,5 +1,5 @@
-import WritableStream from "./writable-stream.js";
 import type { ArticleCallback, ReadabilitySettings } from "./types.js";
+import WritableStream from "./writable-stream.js";
 
 export { default as Readability } from "../readability-sax.js";
 export { default as get } from "./get-url.js";

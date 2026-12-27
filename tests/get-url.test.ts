@@ -1,6 +1,8 @@
 import { once } from "node:events";
+
 import { Client, type Dispatcher } from "undici";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+
 import getURL from "../lib/get-url.js";
 import type { ArticleResult, ReadabilitySettings } from "../lib/types.js";
 

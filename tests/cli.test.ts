@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
+
+import { describe, expect, it } from "vitest";
 
 describe("readability command", () => {
     it("is run with Node.js", () => {

@@ -1,6 +1,8 @@
-import { describe, expect, it } from "vitest";
 import fs from "node:fs";
+
 import { Parser } from "htmlparser2";
+import { describe, expect, it } from "vitest";
+
 import { process as processArticle } from "../lib/index.js";
 import type { ArticleResult, ReadabilitySettings } from "../lib/types.js";
 import Readability from "../readability-sax.js";
