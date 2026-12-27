@@ -29,7 +29,8 @@
         "globals": "^17.14.0",
         "prettier": "^3.10.1",
         "typescript": "^6.0.2",
-        "typescript-eslint": "^8.72.2"
+        "typescript-eslint": "^8.72.2",
+        "vitest": "^5.1.2"
     },
     "bin": {
         "readability": "./dist/bin/cli.js"
@@ -47,7 +48,8 @@
         "lint:es": "eslint .",
         "lint:prettier": "npm run prettier -- --check",
         "prettier": "prettier '**/*.{ts,md,json,yml}'",
-        "test": "npm run build && node --test dist/tests/*.test.js",
+        "test": "npm run test:vi && npm run lint",
+        "test:vi": "vitest run --dir tests",
         "typecheck": "tsc --noEmit"
     },
     "license": "BSD-2-Clause",

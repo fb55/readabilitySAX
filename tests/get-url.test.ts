@@ -1,6 +1,5 @@
-import assert from "node:assert/strict";
+import { afterAll, beforeAll, expect, it } from "vitest";
 import { once } from "node:events";
-import test from "node:test";
 import * as undici from "undici";
 import getURL from "../lib/get-url";
 import type { ArticleResult, ReadabilitySettings } from "../lib/types";
@@ -11,7 +10,7 @@ const originalCompose = undici.Client.prototype.compose;
 const originalStream = undici.Client.prototype.stream;
 const originalClose = undici.Client.prototype.close;
 
-test.before(() => {
+beforeAll(() => {
     undici.Client.prototype.compose = function compose() {
         // eslint-disable-next-line unicorn/no-this-outside-of-class -- mock assigned to `undici.Client.prototype`; `this` is the Client instance returned for the fluent API and must use a dynamic `function`.
         return this;
@@ -62,7 +61,7 @@ test.before(() => {
     };
 });
 
-test.after(() => {
+afterAll(() => {
     undici.Client.prototype.compose = originalCompose;
     undici.Client.prototype.stream = originalStream;
     undici.Client.prototype.close = originalClose;
@@ -84,34 +83,34 @@ async function getArticle(
     });
 }
 
-test("get-url returns text output for HTML pages", async () => {
+it("get-url returns text output for HTML pages", async () => {
     const article = await getArticle("https://example.com/html", "text");
 
-    assert.equal(article.error, undefined);
-    assert.equal(article.link, "https://example.com/html");
-    assert.equal(typeof article.text, "string");
-    assert.match(article.text ?? "", /Readability coverage paragraph/);
+    expect(article.error).toBeUndefined();
+    expect(article.link).toBe("https://example.com/html");
+    expect(article.text).toBeTypeOf("string");
+    expect(article.text).toMatch(/Readability coverage paragraph/);
 });
 
-test("get-url follows redirects and updates pageURL", async () => {
+it("get-url follows redirects and updates pageURL", async () => {
     const settings: ReadabilitySettings = {};
     const article = await getArticle("https://example.com/redirect", settings);
 
-    assert.equal(article.error, undefined);
-    assert.equal(article.link, "https://example.com/final");
-    assert.equal(settings.pageURL, "https://example.com/final");
+    expect(article.error).toBeUndefined();
+    expect(article.link).toBe("https://example.com/final");
+    expect(settings.pageURL).toBe("https://example.com/final");
 });
 
-test("get-url rejects non-text content types", async () => {
+it("get-url rejects non-text content types", async () => {
     const article = await getArticle("https://example.com/json", "text");
 
-    assert.equal(article.error, true);
-    assert.match(article.text ?? "", /document isn't text/);
+    expect(article.error).toBe(true);
+    expect(article.text).toMatch(/document isn't text/);
 });
 
-test("get-url reports HTTP response errors", async () => {
+it("get-url reports HTTP response errors", async () => {
     const article = await getArticle("https://example.com/error", "text");
 
-    assert.equal(article.error, true);
-    assert.match(article.text ?? "", /Response Error/);
+    expect(article.error).toBe(true);
+    expect(article.text).toMatch(/Response Error/);
 });

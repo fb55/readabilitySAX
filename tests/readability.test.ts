@@ -1,15 +1,11 @@
 /* eslint-disable unicorn/prefer-https -- these are test fixtures: the `http://` URLs are inputs/expected outputs that assert the parser preserves the original protocol; rewriting them to https would invalidate the assertions. */
-import assert from "node:assert/strict";
+import { expect, it } from "vitest";
 import fs from "node:fs";
-import test from "node:test";
 import { Parser } from "htmlparser2";
 import { process as processArticle } from "../lib";
 import Readability from "../readability-sax";
 
-const fixture = fs.readFileSync(
-    `${__dirname}/../../tests/testpage.html`,
-    "utf8",
-);
+const fixture = fs.readFileSync(`${__dirname}/testpage.html`, "utf8");
 
 function parseFixture(settings = {}) {
     const readable = new Readability(
@@ -29,11 +25,11 @@ function parseFixture(settings = {}) {
     };
 }
 
-test("supports default constructor settings", () => {
-    assert.doesNotThrow(() => new Readability());
+it("supports default constructor settings", () => {
+    expect(() => new Readability()).not.toThrow();
 });
 
-test("preserves subclass settings hooks and public title state", () => {
+it("preserves subclass settings hooks and public title state", () => {
     class CustomReadability extends Readability {
         override _processSettings(settings = {}) {
             super._processSettings(settings);
@@ -41,61 +37,57 @@ test("preserves subclass settings hooks and public title state", () => {
         }
     }
 
-    assert.equal(new CustomReadability().getTitle(), "Custom title");
+    expect(new CustomReadability().getTitle()).toBe("Custom title");
 });
 
-test("extracts article metadata and content from fixture", () => {
+it("extracts article metadata and content from fixture", () => {
     const { article, readable } = parseFixture();
 
-    assert.equal(article.title, "How To Node - NodeJS");
-    assert.equal(
-        article.nextPage,
+    expect(article.title).toBe("How To Node - NodeJS");
+    expect(article.nextPage).toBe(
         "http://howtonode.org/heat-tracer/dummy/page/2",
     );
-    assert.equal(article.textLength, 7935);
-    assert.equal(article.score, 82);
-    assert.equal(readable._scannedLinks.size, 2);
+    expect(article.textLength).toBe(7935);
+    expect(article.score).toBe(82);
+    expect(readable._scannedLinks.size).toBe(2);
 
-    assert.ok(article.html?.includes("<h2>System Requirements</h2>"));
-    assert.ok(article.html?.includes("<h2>Security</h2>"));
-    assert.ok(article.html?.includes("<h2>Dependencies</h2>"));
+    expect(article.html).toContain("<h2>System Requirements</h2>");
+    expect(article.html).toContain("<h2>Security</h2>");
+    expect(article.html).toContain("<h2>Dependencies</h2>");
 });
 
-test("resolves relative URLs based on pageURL", () => {
+it("resolves relative URLs based on pageURL", () => {
     const readable = new Readability({
         pageURL: "http://foo.bar/this.2/is/a/long/path/index?isnt=it",
         resolvePaths: true,
     });
 
-    assert.deepEqual(readable._url, {
+    expect(readable._url).toStrictEqual({
         protocol: "http:",
         domain: "foo.bar",
         path: ["this.2", "is", "a", "long", "path"],
         full: "http://foo.bar/this.2/is/a/long/path/index?isnt=it",
     });
-    assert.equal(readable._baseURL, "http://foo.bar/this.2/is/a/long/path");
-    assert.equal(
-        readable._convertLinks("../asdf/foo/"),
+    expect(readable._baseURL).toBe("http://foo.bar/this.2/is/a/long/path");
+    expect(readable._convertLinks("../asdf/foo/")).toBe(
         "http://foo.bar/this.2/is/a/long/asdf/foo/",
     );
-    assert.equal(
-        readable._convertLinks("/asdf/foo/"),
+    expect(readable._convertLinks("/asdf/foo/")).toBe(
         "http://foo.bar/asdf/foo/",
     );
-    assert.equal(
-        readable._convertLinks("foo/"),
+    expect(readable._convertLinks("foo/")).toBe(
         "http://foo.bar/this.2/is/a/long/path/foo/",
     );
 });
 
-test("high-level process API returns text output", () => {
+it("high-level process API returns text output", () => {
     const article = processArticle(fixture, {
         pageURL: "http://howtonode.org/heat-tracer/",
         resolvePaths: true,
         type: "text",
     });
 
-    assert.equal(typeof article.text, "string");
-    assert.ok(article.text?.includes("System Requirements"));
-    assert.equal(article.title, "How To Node - NodeJS");
+    expect(article.text).toBeTypeOf("string");
+    expect(article.text).toContain("System Requirements");
+    expect(article.title).toBe("How To Node - NodeJS");
 });

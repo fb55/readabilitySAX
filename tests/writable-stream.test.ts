@@ -1,13 +1,12 @@
-import assert from "node:assert/strict";
+import { expect, it } from "vitest";
 import { once } from "node:events";
-import test from "node:test";
 import WritableStream from "../lib/writable-stream";
 import type { ArticleResult } from "../lib/types";
 
 const longHtml = `<html><body><article><p>${"Streaming parser coverage text. ".repeat(20)}</p></article></body></html>`;
 const shortHtml = "<html><body><p>Short</p></body></html>";
 
-test("writable-stream accepts string chunks", async () => {
+it("writable-stream accepts string chunks", async () => {
     let articleResult: ArticleResult | undefined;
     const stream = new WritableStream({ type: "text" }, (article) => {
         articleResult = article;
@@ -19,12 +18,12 @@ test("writable-stream accepts string chunks", async () => {
     );
     await once(stream, "finish");
 
-    assert.ok(articleResult);
-    assert.equal(typeof articleResult.text, "string");
-    assert.match(articleResult.text ?? "", /String chunk coverage/);
+    expect(articleResult).toBeDefined();
+    expect(articleResult?.text).toBeTypeOf("string");
+    expect(articleResult?.text).toMatch(/String chunk coverage/);
 });
 
-test("writable-stream accepts buffer chunks", async () => {
+it("writable-stream accepts buffer chunks", async () => {
     let articleResult: ArticleResult | undefined;
     const stream = new WritableStream({ type: "text" }, (article) => {
         articleResult = article;
@@ -38,12 +37,12 @@ test("writable-stream accepts buffer chunks", async () => {
     );
     await once(stream, "finish");
 
-    assert.ok(articleResult);
-    assert.equal(typeof articleResult.text, "string");
-    assert.match(articleResult.text ?? "", /Buffer chunk coverage/);
+    expect(articleResult).toBeDefined();
+    expect(articleResult?.text).toBeTypeOf("string");
+    expect(articleResult?.text).toMatch(/Buffer chunk coverage/);
 });
 
-test("writable-stream supports callback-only constructor overload", async () => {
+it("writable-stream supports callback-only constructor overload", async () => {
     let articleResult: ArticleResult | undefined;
     const stream = new WritableStream((article) => {
         articleResult = article;
@@ -52,12 +51,12 @@ test("writable-stream supports callback-only constructor overload", async () => 
     stream.end(longHtml);
     await once(stream, "finish");
 
-    assert.ok(articleResult);
-    assert.equal(typeof articleResult.html, "string");
-    assert.match(articleResult.html ?? "", /Streaming parser coverage text/);
+    expect(articleResult).toBeDefined();
+    expect(articleResult?.html).toBeTypeOf("string");
+    expect(articleResult?.html).toMatch(/Streaming parser coverage text/);
 });
 
-test("writable-stream invokes skip-level fallback for short documents", async () => {
+it("writable-stream invokes skip-level fallback for short documents", async () => {
     const stream = new WritableStream({ type: "text" }, () => {
         // No-op
     });
@@ -81,5 +80,5 @@ test("writable-stream invokes skip-level fallback for short documents", async ()
     stream.end(shortHtml);
     await once(stream, "finish");
 
-    assert.deepEqual(skipLevels, [1, 2, 3]);
+    expect(skipLevels).toStrictEqual([1, 2, 3]);
 });

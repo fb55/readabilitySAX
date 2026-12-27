@@ -1,10 +1,9 @@
-import assert from "node:assert/strict";
+import { expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import test from "node:test";
 
-test("the readability command is run with Node.js", () => {
-    const cli = readFileSync(path.join(__dirname, "../bin/cli.js"), "utf8");
+it("runs the readability command with Node.js", () => {
+    const cli = readFileSync(path.join(__dirname, "../bin/cli.ts"), "utf8");
 
-    assert.ok(cli.startsWith("#!/usr/bin/env node\n"));
+    expect(cli.startsWith("#!/usr/bin/env node\n")).toBe(true);
 });
