@@ -26,7 +26,7 @@ export default defineConfig([
             parser: tseslint.parser,
             parserOptions: {
                 project: "./tsconfig.json",
-                sourceType: "script",
+                sourceType: "module",
             },
             globals: globals.node,
         },

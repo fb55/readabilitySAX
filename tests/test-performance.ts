@@ -1,8 +1,8 @@
 import fs from "node:fs";
 import { Parser } from "htmlparser2";
-import { process as processReadableContent } from "../lib";
-import Readability from "../readability-sax";
-import type { ReadabilitySettings } from "../lib/types";
+import { process as processReadableContent } from "../lib/index.js";
+import Readability from "../readability-sax.js";
+import type { ReadabilitySettings } from "../lib/types.js";
 
 function benchmark(times: number, task: () => void) {
     const start = Date.now();
@@ -68,7 +68,7 @@ if (process.argv.length > 2) {
     })();
 } else {
     const file = fs.readFileSync(
-        `${__dirname}/../../tests/testpage.html`,
+        `${import.meta.dirname}/testpage.html`,
         "utf8",
     );
     processContent(file, {

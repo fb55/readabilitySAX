@@ -1,8 +1,8 @@
 import { afterAll, beforeAll, expect, it } from "vitest";
 import { once } from "node:events";
 import * as undici from "undici";
-import getURL from "../lib/get-url";
-import type { ArticleResult, ReadabilitySettings } from "../lib/types";
+import getURL from "../lib/get-url.js";
+import type { ArticleResult, ReadabilitySettings } from "../lib/types.js";
 
 const htmlBody = `<html><head><title>Example title</title></head><body><article><p>${"Readability coverage paragraph. ".repeat(20)}</p></article></body></html>`;
 

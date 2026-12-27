@@ -4,15 +4,20 @@
  *	3. The Readability class that provides the interface & logic (usable as a htmlparser2 handler)
  */
 
-import { Element, formatTags, headerTags, reWhitespace } from "./lib/element";
-import type { URLInfo } from "./lib/get-base-url";
-import { getBaseURL } from "./lib/get-base-url";
+import {
+    Element,
+    formatTags,
+    headerTags,
+    reWhitespace,
+} from "./lib/element.js";
+import type { URLInfo } from "./lib/get-base-url.js";
+import { getBaseURL } from "./lib/get-base-url.js";
 import type {
     ArticleResult,
     OutputType,
     ReadabilityLike,
     ReadabilitySettings,
-} from "./lib/types";
+} from "./lib/types.js";
 
 // 2. list of values
 const tagsToSkip = new Set([
@@ -118,7 +123,7 @@ interface InternalSettings {
     searchFurtherPages: boolean;
     linksToSkip: Record<string, boolean>;
     resolvePaths: boolean;
-    type?: OutputType;
+    type?: OutputType | undefined;
 }
 
 function getCandidateSiblings(candidate: Element): Element[] {
@@ -494,7 +499,7 @@ export default class Readability implements ReadabilityLike {
             // Check if tag is wanted (youtube or vimeo)
             if (!(
                 "src" in element.attributes &&
-                re_videos.test(element.attributes.src)
+                re_videos.test(element.attributes["src"])
             )) {
                 return;
             }
@@ -561,12 +566,12 @@ export default class Readability implements ReadabilityLike {
             element.children.length === 1 &&
             typeof element.children[0] === "object" &&
             element.children[0].name === "img" &&
-            Boolean(element.attributes.href) &&
-            re_imgUrl.test(element.attributes.href)
+            Boolean(element.attributes["href"]) &&
+            re_imgUrl.test(element.attributes["href"])
         ) {
             element = element.children[0];
             if (element.parent) {
-                element.attributes.src = element.parent.attributes.href;
+                element.attributes["src"] = element.parent.attributes["href"];
             }
         }
 

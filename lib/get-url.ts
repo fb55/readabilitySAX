@@ -1,11 +1,11 @@
 import * as undici from "undici";
-import WritableStream from "./writable-stream";
+import WritableStream from "./writable-stream.js";
 import type {
     ArticleCallback,
     ArticleResult,
     OutputType,
     ReadabilitySettings,
-} from "./types";
+} from "./types.js";
 
 interface RedirectContext {
     history?: URL[];
@@ -21,7 +21,7 @@ export default function getURL(
     uri: string,
     settings: ReadabilitySettings | OutputType | ArticleCallback,
     callback?: ArticleCallback,
-) {
+): void {
     if (typeof settings === "function") {
         callback = settings;
         settings = {};

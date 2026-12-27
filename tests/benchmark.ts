@@ -1,6 +1,6 @@
 import fs from "node:fs";
-import { createWritableStream } from "../lib";
-import type { ArticleResult } from "../lib/types";
+import { createWritableStream } from "../lib/index.js";
+import type { ArticleResult } from "../lib/types.js";
 
 const directory = "/Users/felix/Downloads/CleanEval/finalrun-input/";
 const files = fs.readdirSync(directory);

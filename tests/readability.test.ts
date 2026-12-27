@@ -2,10 +2,10 @@
 import { expect, it } from "vitest";
 import fs from "node:fs";
 import { Parser } from "htmlparser2";
-import { process as processArticle } from "../lib";
-import Readability from "../readability-sax";
+import { process as processArticle } from "../lib/index.js";
+import Readability from "../readability-sax.js";
 
-const fixture = fs.readFileSync(`${__dirname}/testpage.html`, "utf8");
+const fixture = fs.readFileSync(`${import.meta.dirname}/testpage.html`, "utf8");
 
 function parseFixture(settings = {}) {
     const readable = new Readability(

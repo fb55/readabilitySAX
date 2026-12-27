@@ -1,9 +1,16 @@
 const reCommas = /,[\s,]*/;
 /** Matches runs of whitespace in text nodes. */
-export const reWhitespace = /\s+/g;
+export const reWhitespace: RegExp = /\s+/g;
 
 /** Header tags considered for title extraction. */
-export const headerTags = new Set(["h1", "h2", "h3", "h4", "h5", "h6"]);
+export const headerTags: Set<string> = new Set([
+    "h1",
+    "h2",
+    "h3",
+    "h4",
+    "h5",
+    "h6",
+]);
 const newLinesAfter = new Set([...headerTags, "br", "li", "p"]);
 const selfClosingTagNames = new Set(["br", "hr"]);
 
@@ -67,7 +74,7 @@ export class Element {
         this.parent = parent ?? null;
     }
 
-    addInfo() {
+    addInfo(): void {
         const { info } = this;
         for (const child of this.children) {
             if (typeof child === "string") {
@@ -175,7 +182,7 @@ export class Element {
 }
 
 /** Formatting tags that should render as self-closing nodes. */
-export const formatTags = new Map<string, Element>([
+export const formatTags: Map<string, Element> = new Map<string, Element>([
     ["br", new Element("br")],
     ["hr", new Element("hr")],
 ]);

@@ -1,25 +1,31 @@
 {
     "compilerOptions": {
-        "target": "es2019",
-        "module": "commonjs",
-        "moduleResolution": "node",
-        "ignoreDeprecations": "6.0",
-        "lib": ["es2019"],
+        "target": "ES2022",
+        "module": "nodenext",
+        "moduleResolution": "nodenext",
+        "lib": ["ES2022"],
         "moduleDetection": "force",
         "strict": true,
+        "exactOptionalPropertyTypes": true,
+        "forceConsistentCasingInFileNames": true,
+        "noFallthroughCasesInSwitch": true,
+        "noImplicitOverride": true,
+        "noImplicitReturns": true,
+        "noPropertyAccessFromIndexSignature": true,
+        "noUnusedLocals": true,
+        "noUnusedParameters": true,
         "declaration": true,
-        "sourceMap": false,
-        "outDir": "dist",
-        "rootDir": ".",
-        "esModuleInterop": true,
+        "noEmit": true,
         "skipLibCheck": true,
-        "types": ["node"]
+        "isolatedModules": true,
+        "types": ["node"],
+        "resolveJsonModule": true
     },
     "include": [
         "bin/**/*.ts",
         "lib/**/*.ts",
         "readability-sax.ts",
-        "tests/**/*.ts"
-    ],
-    "exclude": ["node_modules"]
+        "tests/**/*.ts",
+        "*.config.ts"
+    ]
 }

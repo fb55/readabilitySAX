@@ -1,6 +1,6 @@
 import { Parser } from "htmlparser2";
-import Readability from "../readability-sax";
-import type { ArticleResult, ReadabilitySettings } from "./types";
+import Readability from "../readability-sax.js";
+import type { ArticleResult, ReadabilitySettings } from "./types.js";
 
 /**
  * Parse HTML and return the extracted article.

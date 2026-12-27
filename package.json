@@ -4,7 +4,7 @@
     "description": "the readability script ported to a sax parser",
     "author": "Felix Boehm <me@feedic.com>",
     "sideEffects": false,
-    "type": "commonjs",
+    "type": "module",
     "keywords": [
         "html",
         "content extraction",
@@ -12,6 +12,14 @@
         "instapaper"
     ],
     "main": "./dist/lib/index.js",
+    "types": "./dist/lib/index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./dist/lib/index.d.ts",
+            "default": "./dist/lib/index.js"
+        },
+        "./package.json": "./package.json"
+    },
     "repository": {
         "type": "git",
         "url": "https://github.com/fb55/readabilitysax.git"
@@ -39,7 +47,7 @@
         "dist"
     ],
     "scripts": {
-        "build": "npm run clean && tsc",
+        "build": "npm run clean && tsc -p tsconfig.build.json",
         "clean": "rm -rf dist",
         "format": "npm run format:es && npm run format:prettier",
         "format:es": "npm run lint:es -- --fix",
@@ -49,8 +57,8 @@
         "lint:prettier": "npm run prettier -- --check",
         "prettier": "prettier '**/*.{ts,md,json,yml}'",
         "test": "npm run test:vi && npm run lint",
-        "test:vi": "vitest run --dir tests",
-        "typecheck": "tsc --noEmit"
+        "test:vi": "vitest run",
+        "typecheck": "tsc"
     },
     "license": "BSD-2-Clause",
     "engines": {
