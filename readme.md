@@ -66,8 +66,17 @@ The format is optional (it's either `text` or `html`, the default value is
 
 ##### Node
 
-Just run `require("readabilitySAX")`. You'll get an object containing three
-methods:
+ReadabilitySAX is an ES module. Import what you need:
+
+```js
+import {
+    createWritableStream,
+    Readability,
+    WritableStream,
+} from "readabilitySAX";
+```
+
+It exports:
 
 - `Readability(settings)`: The readability constructor. It works as a handler
   for `htmlparser2`. Read more about it
@@ -123,7 +132,7 @@ Using a package of 724 pages from [CleanEval](http://cleaneval.sigwac.org.uk)
 (their website seems to be down, try to google it), readabilitySAX processed all
 of them in 5768 ms, that's an average of 7.97 ms per page.
 
-The benchmark was done using `tests/benchmark.js` on a MacBook (late 2010) and
+The benchmark was done using `tests/benchmark.ts` on a MacBook (late 2010) and
 is probably far from perfect.
 
 Performance is the main goal of this project. The current speed should be good
