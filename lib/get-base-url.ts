@@ -15,7 +15,8 @@ export interface URLInfo {
 
 /**
  * Normalize a URL into its article base path for pagination matching.
- * @param url Parsed URL details.
+ * @param url - Parsed URL details.
+ * @returns The URL of the page's directory, without a trailing slash.
  */
 export function getBaseURL(url: URLInfo): string {
     if (url.path.length === 0) {
@@ -28,7 +29,7 @@ export function getBaseURL(url: URLInfo): string {
 
     for (let index = 0; index < lastPathIndex; index++) {
         // Split off and save anything that looks like a file type and "00,"-trash.
-        cleaned += `/${url.path[index].replace(reExtension, "")}`;
+        cleaned += `/${url.path[index].replaceAll(reExtension, "")}`;
     }
 
     const first = url.full.replace(reParameters, "").replace(/.*\//, "");

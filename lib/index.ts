@@ -15,8 +15,9 @@ export type {
 
 /**
  * Create a writable readability stream for incremental HTML input.
- * @param settings Readability settings or article callback.
- * @param callback Callback invoked with the extracted article.
+ * @param settings - Readability settings or article callback.
+ * @param callback - Callback invoked with the extracted article.
+ * @returns The new stream.
  */
 export function createWritableStream(
     settings: ReadabilitySettings | ArticleCallback,

@@ -14,7 +14,7 @@ export const headerTags: Set<string> = new Set([
 const newLinesAfter = new Set([...headerTags, "br", "li", "p"]);
 const selfClosingTagNames = new Set(["br", "hr"]);
 
-const tagScores = new Map<string, number>([
+const tagScores: Map<string, number> = new Map([
     ["address", -3],
     ["article", 30],
     ["blockquote", 3],
@@ -113,6 +113,7 @@ export class Element {
     getOuterHTML(): string {
         let output = `<${this.name}`;
 
+        // oxlint-disable-next-line guard-for-in -- Faster than `Object.entries`; the parser creates the attributes object.
         for (const name in this.attributes) {
             output += ` ${name}="${this.attributes[name]}"`;
         }
@@ -137,7 +138,7 @@ export class Element {
         return this.children
             .map((child) =>
                 typeof child === "string"
-                    ? child.replace(reWhitespace, " ")
+                    ? child.replaceAll(reWhitespace, " ")
                     : child.getFormattedText() +
                       (newLinesAfter.has(child.name) ? "\n" : ""),
             )

@@ -6,20 +6,23 @@ const directory = "/Users/felix/Downloads/CleanEval/finalrun-input/";
 const files = fs.readdirSync(directory);
 const total = files.length;
 const stats = {
-    time: 0,
-    skipped: 0,
-    min: Infinity,
     max: -Infinity,
+    min: Infinity,
+    skipped: 0,
+    time: 0,
 };
 
-function run(name: string | undefined) {
-    if (!name || name.startsWith(".")) return proc();
+function run(name: string | undefined): void {
+    if (name === undefined || name.startsWith(".")) {
+        proc();
+        return;
+    }
 
     const file = fs.readFileSync(directory + name).toString();
     const start = Date.now();
 
     createWritableStream((article: ArticleResult) => {
-        if (article.score) {
+        if (article.score !== undefined && article.score !== 0) {
             const took = Date.now() - start;
             stats.time += took;
             if (took < stats.min) stats.min = took;
@@ -30,10 +33,9 @@ function run(name: string | undefined) {
     }).end(file);
 }
 
-function proc() {
+function proc(): void {
     if (files.length === 0) return;
     run(files.pop());
-    // eslint-disable-next-line unicorn/prefer-queue-microtask -- let queued stream finish callbacks run before the next file.
     process.nextTick(proc);
     if (files.length % 10 === total % 10) {
         console.log("did", total - files.length);

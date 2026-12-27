@@ -10,8 +10,7 @@ import {
     headerTags,
     reWhitespace,
 } from "./lib/element.js";
-import type { URLInfo } from "./lib/get-base-url.js";
-import { getBaseURL } from "./lib/get-base-url.js";
+import { getBaseURL, type URLInfo } from "./lib/get-base-url.js";
 import type {
     ArticleResult,
     OutputType,
@@ -171,7 +170,8 @@ const defaultSettings: InternalSettings = {
     cleanAttributes: true,
     replaceImgs: true,
     searchFurtherPages: true,
-    linksToSkip: {}, // Pages that are already parsed
+    // Pages that are already parsed
+    linksToSkip: {},
     /*
      * `
      * pageURL: null,	// URL of the page which is parsed
@@ -185,21 +185,13 @@ const defaultSettings: InternalSettings = {
 // 3. the readability class
 /** HTML parser handler that scores and extracts the main article content. */
 export default class Readability implements ReadabilityLike {
-    // eslint-disable-next-line unicorn/prefer-private-class-fields -- preserve the exported class member and subclass API.
     _currentElement: Element = new Element("document");
-    // eslint-disable-next-line unicorn/prefer-private-class-fields -- preserve the exported class member and subclass API.
     _topCandidate: Element | null = null;
-    // eslint-disable-next-line unicorn/prefer-private-class-fields -- preserve the exported class member and subclass API.
     _origTitle = "";
-    // eslint-disable-next-line unicorn/prefer-private-class-fields -- preserve the exported class member and subclass API.
     _headerTitle = "";
-    // eslint-disable-next-line unicorn/prefer-private-class-fields -- read by tests/readability.test.ts; must stay a public underscore field.
     _scannedLinks: Map<string, ScannedLink> = new Map();
-    // eslint-disable-next-line unicorn/prefer-private-class-fields -- accessed via `Readability.prototype._settings` in setSkipLevel(); making it private would break that reference and change behavior.
     _settings: InternalSettings = { ...defaultSettings };
-    // eslint-disable-next-line unicorn/prefer-private-class-fields -- read by tests/readability.test.ts; must stay a public underscore field.
     _url: URLInfo | null = null;
-    // eslint-disable-next-line unicorn/prefer-private-class-fields -- read by tests/readability.test.ts; must stay a public underscore field.
     _baseURL = "";
 
     constructor(settings: ReadabilitySettings = {}) {
@@ -211,11 +203,11 @@ export default class Readability implements ReadabilityLike {
         // The root node
         this._currentElement = new Element("document");
         this._topCandidate = null;
-        this._origTitle = this._headerTitle = "";
+        this._origTitle = "";
+        this._headerTitle = "";
         this._scannedLinks = new Map();
     }
 
-    // eslint-disable-next-line unicorn/prefer-private-class-fields -- preserve the exported class member and subclass API.
     _processSettings(settings: ReadabilitySettings = {}): void {
         this._settings = {
             stripUnlikelyCandidates:
@@ -250,7 +242,6 @@ export default class Readability implements ReadabilityLike {
         if (settings.type) this._settings.type = settings.type;
     }
 
-    // eslint-disable-next-line unicorn/prefer-private-class-fields -- called by tests/readability.test.ts; must stay a public underscore method.
     _convertLinks(path: string): string {
         if (!this._url) return path;
         if (!path) return this._url.full;
@@ -264,7 +255,7 @@ export default class Readability implements ReadabilityLike {
                 return this._url.protocol + path;
             }
             // Full domain (if not caught before)
-            if (pathSplit[0].substr(-1) === ":") {
+            if (pathSplit[0].endsWith(":")) {
                 return path;
             }
         }
@@ -282,20 +273,18 @@ export default class Readability implements ReadabilityLike {
         return `${this._url.protocol}//${this._url.domain}/${path}`;
     }
 
-    // eslint-disable-next-line unicorn/prefer-private-class-fields -- preserve the exported class member and subclass API.
     _scanLink(element: Element): void {
         let { href } = element.attributes;
 
         if (!href) return;
         href = href.replace(re_closing, "");
 
-        // eslint-disable-next-line unicorn/no-computed-property-existence-check -- `Object.hasOwn` needs lib es2022 (project targets es2019); `in` preserves the existing lookup semantics.
         if (href in this._settings.linksToSkip) return;
         if (href === this._baseURL || (this._url && href === this._url.full)) {
             return;
         }
 
-        const match = href.match(re_domain);
+        const match = re_domain.exec(href);
 
         if (!match) return;
         if (this._url && match[1] !== this._url.domain) return;
@@ -512,7 +501,7 @@ export default class Readability implements ReadabilityLike {
             this._settings.cleanConditionally &&
             cleanConditionally.has(tagName)
         ) {
-            const p = element.info.tagCount.get("p") ?? 0;
+            const paragraphs = element.info.tagCount.get("p") ?? 0;
             const contentLength =
                 element.info.textLength + element.info.linkLength;
 
@@ -526,7 +515,7 @@ export default class Readability implements ReadabilityLike {
                 }
             }
             if (
-                (element.info.tagCount.get("li") ?? 0) - 100 > p &&
+                (element.info.tagCount.get("li") ?? 0) - 100 > paragraphs &&
                 tagName !== "ul" &&
                 tagName !== "ol"
             ) {
@@ -592,7 +581,7 @@ export default class Readability implements ReadabilityLike {
         } else return;
 
         if (element.info.textLength + element.info.linkLength > 24) {
-            const parentElement = element.parent as Element;
+            const parentElement = element.parent;
             const grandparentElement = parentElement.parent;
             parentElement.isCandidate = true;
             const scoreIncrement =
@@ -613,10 +602,12 @@ export default class Readability implements ReadabilityLike {
         }
     }
 
-    // eslint-disable-next-line unicorn/prefer-private-class-fields -- part of the public `ReadabilityLike` API; consumed by lib/writable-stream.ts and tests, so cannot be a private field.
     _getCandidateNode(): Element {
         let element = this._topCandidate;
-        element ??= this._topCandidate = this._currentElement.getTopCandidate();
+        if (!element) {
+            element = this._currentElement.getTopCandidate();
+            this._topCandidate = element;
+        }
 
         if (!element) {
             // Select root node
@@ -660,18 +651,18 @@ export default class Readability implements ReadabilityLike {
         let currentTitle = this._origTitle;
 
         if (/ [|-] /.test(currentTitle)) {
-            currentTitle = currentTitle.replace(/(.*) [|-] .*/g, "$1");
+            currentTitle = currentTitle.replaceAll(/(.*) [|-] .*/g, "$1");
 
             if (currentTitle.split(" ").length !== 3) {
                 currentTitle = this._origTitle.replace(/.*?[|-] /, "");
             }
         } else if (currentTitle.includes(": ")) {
-            currentTitle = currentTitle.substr(
+            currentTitle = currentTitle.slice(
                 currentTitle.lastIndexOf(": ") + 2,
             );
 
             if (currentTitle.split(" ").length !== 3) {
-                currentTitle = this._origTitle.substr(
+                currentTitle = this._origTitle.slice(
                     this._origTitle.indexOf(": "),
                 );
             }
@@ -703,17 +694,26 @@ export default class Readability implements ReadabilityLike {
         node ??= this._getCandidateNode();
         return (
             node
-                .getInnerHTML() // => clean it
+                // Clean it
+                .getInnerHTML()
                 // Remove <br>s in front of opening & closing <p>s
-                .replace(/(?:<br\/>(?:\s|&nbsp;?)*)+/g, (m, o, s) =>
-                    /^<\/?p/.test(s.substring(o + m.length)) ? "" : m,
+                .replaceAll(
+                    /(?:<br\/>(?:\s|&nbsp;?)*)+/g,
+                    (match: string, offset: number, html: string) =>
+                        /^<\/?p/.test(html.slice(offset + match.length))
+                            ? ""
+                            : match,
                 )
                 // Remove spaces in front of <br>s
-                .replace(/(?:\s|&nbsp;?)+/g, (m, o, s) =>
-                    s.startsWith("<br/>", o + m.length) ? "" : m,
+                .replaceAll(
+                    /(?:\s|&nbsp;?)+/g,
+                    (match: string, offset: number, html: string) =>
+                        html.startsWith("<br/>", offset + match.length)
+                            ? ""
+                            : match,
                 )
                 // Turn all double+ <br>s into <p>s
-                .replace(/(?:<br\/>){2,}/g, "</p><p>")
+                .replaceAll(/(?:<br\/>){2,}/g, "</p><p>")
                 // Trim the result
                 .trim()
         );
@@ -723,7 +723,7 @@ export default class Readability implements ReadabilityLike {
         return node
             .getFormattedText()
             .trim()
-            .replace(/\n+(?=\n{2})/g, "");
+            .replaceAll(/\n+(?=\n{2})/g, "");
     }
 
     getEvents(cbs: EventCallbacks): void {
