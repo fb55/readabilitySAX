@@ -44,4 +44,9 @@ export default defineConfig([
             "unicorn/prefer-top-level-await": 0,
         },
     },
+    {
+        // The published `bin` is the compiled `dist/bin/cli.js`, which keeps this line.
+        files: ["bin/**/*.ts"],
+        rules: { "n/hashbang": 0 },
+    },
 ]);
