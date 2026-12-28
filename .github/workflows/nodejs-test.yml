@@ -46,7 +46,10 @@ jobs:
                   node-version: ${{ matrix.node }}
                   cache: npm
             - run: npm ci
-            - run: npm run build --if-present
+            - name: Load the built package
+              run: |
+                  node --input-type=module -e 'import { Readability, WritableStream, createWritableStream, get, process } from "readabilitySAX"'
+                  node -e 'if (!require("readabilitySAX").Readability) throw new Error("No exports")'
             - name: Check the built command's interpreter
               run: |
                   test "$(head -n 1 "$(node -p 'require("./package.json").bin.readability')")" = '#!/usr/bin/env node'
