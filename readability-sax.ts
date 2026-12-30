@@ -431,7 +431,7 @@ export default class Readability implements ReadabilityLike {
         this._currentElement.children.push(text);
     }
 
-    // oxlint-disable-next-line max-lines-per-function, max-statements -- Any check can drop the element, so they run in order.
+    // oxlint-disable-next-line max-lines-per-function, max-statements -- In order: clean up the element, add it to its parent, score its ancestors.
     onclosetag(tagName: string): void {
         if (noContent.has(tagName)) return;
 
