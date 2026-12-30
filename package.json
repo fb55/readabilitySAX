@@ -37,7 +37,7 @@
     },
     "scripts": {
         "build": "npm run clean && tsc -p tsconfig.build.json",
-        "clean": "rm -rf dist",
+        "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
         "format": "npm run lint:ox -- --fix && npm run format:ox",
         "format:ox": "oxfmt",
         "lint": "npm run lint:ox && npm run lint:ts && npm run format:ox -- --check",
