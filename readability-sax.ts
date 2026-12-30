@@ -141,7 +141,7 @@ function getCandidateSiblings(candidate: Element): Element[] {
         if (child === candidate) {
             // Empty
         } else if (candidate.elementData === child.elementData) {
-            // oxlint-disable-next-line no-warning-comments -- Planned.
+            // oxlint-disable-next-line no-warning-comments -- `elementData` also holds the ID.
             // TODO: just the class name should be checked
             if (
                 child.totalScore + candidate.totalScore * 0.2 >=
@@ -431,7 +431,7 @@ export default class Readability implements ReadabilityLike {
         this._currentElement.children.push(text);
     }
 
-    // oxlint-disable-next-line max-lines-per-function, max-statements -- The checks add up to one score.
+    // oxlint-disable-next-line max-lines-per-function, max-statements -- Any check can drop the element, so they run in order.
     onclosetag(tagName: string): void {
         if (noContent.has(tagName)) return;
 
@@ -672,7 +672,7 @@ export default class Readability implements ReadabilityLike {
                 );
             }
         }
-        // oxlint-disable-next-line no-warning-comments -- Planned.
+        // oxlint-disable-next-line no-warning-comments -- Some titles separate their parts with `»`.
         // TODO: support arrow ("\u00bb")
 
         currentTitle = currentTitle.trim();

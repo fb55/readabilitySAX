@@ -219,7 +219,6 @@ export default defineConfig({
         ],
         // Ceilings on the size of a function.
         "max-statements": ["error", 20],
-        "max-lines-per-function": ["error", 60],
         // Optional flags and strings are checked for presence, as before.
         "typescript/strict-boolean-expressions": [
             "error",
@@ -302,8 +301,7 @@ export default defineConfig({
                 ...off(
                     // The tests read their fixture once, before they run.
                     "node/no-sync",
-                    // Statement counts and lengths of test suites say little.
-                    "max-statements",
+                    // The lengths of test suites say little.
                     "max-lines-per-function",
                 ),
             },

@@ -1,18 +1,9 @@
 const reCommas = /,[\s,]*/;
 /** Matches runs of whitespace in text nodes. */
-// oxlint-disable-next-line import/exports-last -- The code below uses it.
-export const reWhitespace: RegExp = /\s+/g;
+const reWhitespace: RegExp = /\s+/g;
 
 /** Header tags considered for title extraction. */
-// oxlint-disable-next-line import/exports-last -- The code below uses it.
-export const headerTags: Set<string> = new Set([
-    "h1",
-    "h2",
-    "h3",
-    "h4",
-    "h5",
-    "h6",
-]);
+const headerTags: Set<string> = new Set(["h1", "h2", "h3", "h4", "h5", "h6"]);
 const newLinesAfter = new Set([...headerTags, "br", "li", "p"]);
 const selfClosingTagNames = new Set(["br", "hr"]);
 
@@ -189,3 +180,5 @@ export const formatTags: Map<string, Element> = new Map<string, Element>([
     ["br", new Element("br")],
     ["hr", new Element("hr")],
 ]);
+
+export { headerTags, reWhitespace };
