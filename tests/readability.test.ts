@@ -47,12 +47,12 @@ describe("readability", () => {
     it("extracts article metadata and content from fixture", () => {
         const { article, readable } = parseFixture();
 
-        expect(article.title).toBe("How To Node - NodeJS");
-        expect(article.nextPage).toBe(
-            "http://howtonode.org/heat-tracer/dummy/page/2",
-        );
-        expect(article.textLength).toBe(7935);
-        expect(article.score).toBe(82);
+        expect(article).toMatchObject({
+            nextPage: "http://howtonode.org/heat-tracer/dummy/page/2",
+            score: 82,
+            textLength: 7935,
+            title: "How To Node - NodeJS",
+        });
         expect(readable._scannedLinks.size).toBe(2);
 
         expect(article.html).toContain("<h2>System Requirements</h2>");

@@ -12,6 +12,7 @@ async function getArticle(
     url: string,
     settings: ReadabilitySettings | "text" | "html",
 ): Promise<ArticleResult> {
+    // oxlint-disable-next-line promise/avoid-new -- `getURL` only takes a callback.
     return new Promise<ArticleResult>((resolve, reject) => {
         const timeout = setTimeout(() => {
             reject(new Error("Timed out waiting for getURL callback"));

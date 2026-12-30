@@ -1,8 +1,10 @@
 const reCommas = /,[\s,]*/;
 /** Matches runs of whitespace in text nodes. */
+// oxlint-disable-next-line import/exports-last -- The code below uses it.
 export const reWhitespace: RegExp = /\s+/g;
 
 /** Header tags considered for title extraction. */
+// oxlint-disable-next-line import/exports-last -- The code below uses it.
 export const headerTags: Set<string> = new Set([
     "h1",
     "h2",

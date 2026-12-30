@@ -81,13 +81,13 @@ export default defineConfig({
         eqeqeq: ["error", "smart"],
         "one-var": ["error", "never"],
         "func-style": ["error", "declaration", { allowTypeAnnotation: true }],
-        // `isolatedDeclarations` needs the type on exported values and fields.
+        // These rules contradict TypeScript's `isolatedDeclarations`, which needs the type on exported values and fields.
         "typescript/consistent-generic-constructors": [
             "error",
             "type-annotation",
         ],
         ...off("typescript/no-inferrable-types"),
-        // `void` marks the promises that the callback API does not wait for.
+        // Contradicts typescript/no-floating-promises, which asks for `void` where nothing waits for a promise.
         "no-void": ["error", { allowAsStatement: true }],
         // In a module, a function declared in a block is scoped to that block.
         "no-inner-declarations": [
@@ -209,11 +209,6 @@ export default defineConfig({
         // `ReadabilityLike` extends htmlparser2's `Handler`, whose members are methods; properties would make the published type stricter for implementers.
         ...off("typescript/method-signature-style"),
 
-        // Tests pass `undefined` on purpose, and the callbacks get it for no result.
-        "unicorn/no-useless-undefined": [
-            "error",
-            { checkArguments: false, checkArrowFunctionBody: false },
-        ],
         "import/consistent-type-specifier-style": [
             "error",
             "prefer-top-level-if-only-type-imports",
@@ -222,11 +217,9 @@ export default defineConfig({
             "error",
             { onlyFunctionsWithAsyncKeyword: true },
         ],
-        // Ceilings at the largest function today, `onclosetag`; lower them as it is split.
-        "max-statements": ["error", 66],
-        "max-lines-per-function": ["error", 174],
-        // Ceiling at the largest test today, which checks one parsed article.
-        "vitest/max-expects": ["error", { max: 8 }],
+        // Ceilings on the size of a function.
+        "max-statements": ["error", 20],
+        "max-lines-per-function": ["error", 60],
         // Optional flags and strings are checked for presence, as before.
         "typescript/strict-boolean-expressions": [
             "error",
@@ -244,32 +237,26 @@ export default defineConfig({
             "unicorn/no-null",
             // The API takes callbacks, as before.
             "promise/prefer-await-to-callbacks",
-            // The request's promise is not returned to the caller, so `.catch().finally()` reads better than an async wrapper.
-            "promise/prefer-await-to-then",
         ),
         // Key order follows the code and is visible in returned articles and settings.
         ...off("sort-keys"),
-        // The 2 TODOs record planned improvements to the algorithm.
-        ...off("no-warning-comments"),
         // The 3 groups are used once, by position, right next to the pattern.
         ...off("prefer-named-capture-group"),
         // Contradicts unicorn/prefer-ternary.
         ...off("no-ternary"),
         // ReadabilitySAX runs in Node.js: it fetches pages and is a stream.
         ...off("import/no-nodejs-modules"),
-        // Use the type-aware rule so returning an existing promise also counts.
+        // The type-aware rule below also accepts functions that return a promise.
         "require-await": "off",
         "typescript/require-await": "error",
         ...off(
             // `let x = undefined` would contradict unicorn/no-useless-undefined.
             "init-declarations",
-            // Oxfmt sorts imports.
+            // Contradicts oxfmt, which sorts the imports.
             "sort-imports",
             // The public API is named exports, declared where they are defined.
             "import/no-named-export",
             "import/group-exports",
-            // The exported types sit above the class that uses them.
-            "import/exports-last",
         ),
         ...off(
             // TypeScript has the types, and JSDoc copies of them would go stale.
@@ -315,11 +302,6 @@ export default defineConfig({
                 ...off(
                     // The tests read their fixture once, before they run.
                     "node/no-sync",
-                    // The tests check the module's exports through its namespace.
-                    "import/no-namespace",
-                    "import/namespace",
-                    // The tests wait for `getURL`, which only takes a callback.
-                    "promise/avoid-new",
                     // Statement counts and lengths of test suites say little.
                     "max-statements",
                     "max-lines-per-function",
@@ -335,11 +317,6 @@ export default defineConfig({
                 "tests/test-performance.ts",
             ],
             rules: off("no-console", "vitest/require-hook"),
-        },
-        {
-            // The Readability class; its members are the subclass API, so it stays in one file.
-            files: ["readability-sax.ts"],
-            rules: off("max-lines"),
         },
     ],
 });

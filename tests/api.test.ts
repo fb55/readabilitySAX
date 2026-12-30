@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+// oxlint-disable-next-line import/no-namespace -- The test checks all exports.
 import * as api from "../lib/index.js";
 
 describe("package exports", () => {

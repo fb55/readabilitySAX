@@ -4,6 +4,8 @@
  *	3. The Readability class that provides the interface & logic (usable as a htmlparser2 handler)
  */
 
+/* oxlint-disable max-lines -- The members of the class are the API for subclasses, so it stays in one file. */
+
 import {
     Element,
     formatTags,
@@ -139,6 +141,7 @@ function getCandidateSiblings(candidate: Element): Element[] {
         if (child === candidate) {
             // Empty
         } else if (candidate.elementData === child.elementData) {
+            // oxlint-disable-next-line no-warning-comments -- Planned.
             // TODO: just the class name should be checked
             if (
                 child.totalScore + candidate.totalScore * 0.2 >=
@@ -273,6 +276,7 @@ export default class Readability implements ReadabilityLike {
         return `${this._url.protocol}//${this._url.domain}/${path}`;
     }
 
+    // oxlint-disable-next-line max-lines-per-function, max-statements -- The checks add up to one score.
     _scanLink(element: Element): void {
         let { href } = element.attributes;
 
@@ -427,6 +431,7 @@ export default class Readability implements ReadabilityLike {
         this._currentElement.children.push(text);
     }
 
+    // oxlint-disable-next-line max-lines-per-function, max-statements -- The checks add up to one score.
     onclosetag(tagName: string): void {
         if (noContent.has(tagName)) return;
 
@@ -667,6 +672,7 @@ export default class Readability implements ReadabilityLike {
                 );
             }
         }
+        // oxlint-disable-next-line no-warning-comments -- Planned.
         // TODO: support arrow ("\u00bb")
 
         currentTitle = currentTitle.trim();

@@ -18,6 +18,7 @@ interface RedirectContext {
  * @param settings - Readability settings or output type.
  * @param callback - Callback that receives the parsed article.
  */
+// oxlint-disable-next-line max-lines-per-function -- The steps of one request share its state.
 export default function getURL(
     uri: string,
     settings: ReadabilitySettings | OutputType | ArticleCallback,
@@ -98,7 +99,9 @@ export default function getURL(
                 );
             },
         )
+        // oxlint-disable-next-line promise/prefer-await-to-then -- The callback API does not return the promise.
         .catch(onError)
+        // oxlint-disable-next-line promise/prefer-await-to-then -- The callback API does not return the promise.
         .finally(() => {
             void client.close();
         });
