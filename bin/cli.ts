@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { decodeHTML } from "entities";
-import getURL from "../lib/get-url";
+
+import getURL from "../lib/get-url.js";
 
 interface CLIResult {
     error?: boolean;
@@ -12,7 +13,7 @@ interface CLIResult {
     html?: string;
 }
 
-function main() {
+function main(): void {
     if (process.argv.length < 3 || !/^https?:\/\//.test(process.argv[2])) {
         console.log("Usage: readability https://domain.tld/sub [format]");
         process.exitCode = 1;
@@ -35,7 +36,7 @@ function main() {
         const text =
             "text" in result
                 ? decodeHTML(result.text ?? "")
-                : (result.html ?? "").replace(/\s+/g, " ");
+                : (result.html ?? "").replaceAll(/\s+/g, " ");
         process.stdout.write(`${text}\n`);
     });
 }

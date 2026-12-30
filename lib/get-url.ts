@@ -1,11 +1,12 @@
-import * as undici from "undici";
-import WritableStream from "./writable-stream";
+import { Client, errors, interceptors } from "undici";
+
 import type {
     ArticleCallback,
     ArticleResult,
     OutputType,
     ReadabilitySettings,
-} from "./types";
+} from "./types.js";
+import WritableStream from "./writable-stream.js";
 
 interface RedirectContext {
     history?: URL[];
@@ -13,15 +14,16 @@ interface RedirectContext {
 
 /**
  * Fetch a URL and stream it through readability.
- * @param uri Target URL.
- * @param settings Readability settings or output type.
- * @param callback Callback that receives the parsed article.
+ * @param uri - Target URL.
+ * @param settings - Readability settings or output type.
+ * @param callback - Callback that receives the parsed article.
  */
+// oxlint-disable-next-line max-lines-per-function -- The steps of one request share its state.
 export default function getURL(
     uri: string,
     settings: ReadabilitySettings | OutputType | ArticleCallback,
     callback?: ArticleCallback,
-) {
+): void {
     if (typeof settings === "function") {
         callback = settings;
         settings = {};
@@ -30,7 +32,7 @@ export default function getURL(
     }
 
     let hasCallbackRun = false;
-    function onError(error: Error | string) {
+    function onError(error: Error | string): void {
         if (hasCallbackRun) return;
         hasCallbackRun = true;
 
@@ -44,8 +46,8 @@ export default function getURL(
     }
 
     const urlObject = new URL(uri);
-    const client = new undici.Client(urlObject.origin).compose(
-        undici.interceptors.redirect({ maxRedirections: 5 }),
+    const client = new Client(urlObject.origin).compose(
+        interceptors.redirect({ maxRedirections: 5 }),
     );
 
     void client
@@ -60,7 +62,7 @@ export default function getURL(
             },
             ({ statusCode, headers, context }) => {
                 if (statusCode < 200 || statusCode >= 300) {
-                    throw new undici.errors.ResponseError(
+                    throw new errors.ResponseError(
                         "Response Error",
                         statusCode,
                         { headers },
@@ -78,9 +80,7 @@ export default function getURL(
 
                 const { history } = context as RedirectContext;
                 const redirectedURL =
-                    history && history.length > 0
-                        ? history[history.length - 1]
-                        : null;
+                    history && history.length > 0 ? history.at(-1) : null;
                 const finalURL = redirectedURL ? redirectedURL.toString() : uri;
                 settings.pageURL = finalURL;
 
@@ -88,6 +88,7 @@ export default function getURL(
                     settings,
                     (article: ArticleResult) => {
                         if (hasCallbackRun) {
+                            // oxlint-disable-next-line no-console -- Kept from before: it reports an article that arrives after an error.
                             console.log("got article with called callback");
                             return;
                         }
@@ -98,7 +99,9 @@ export default function getURL(
                 );
             },
         )
+        // oxlint-disable-next-line promise/prefer-await-to-then -- The callback API does not return the promise.
         .catch(onError)
+        // oxlint-disable-next-line promise/prefer-await-to-then -- The callback API does not return the promise.
         .finally(() => {
             void client.close();
         });

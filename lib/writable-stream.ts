@@ -1,11 +1,13 @@
 import { Writable } from "node:stream";
+
 import { Parser } from "htmlparser2";
-import Readability from "../readability-sax";
+
+import Readability from "../readability-sax.js";
 import type {
     ArticleCallback,
     ReadabilityLike,
     ReadabilitySettings,
-} from "./types";
+} from "./types.js";
 
 const parserOptions = {
     lowerCaseTags: true,
@@ -13,7 +15,7 @@ const parserOptions = {
 
 /** Writable stream wrapper that emits a readability article at end of input. */
 export default class WritableStream extends Writable {
-    private readonly _callback?: ArticleCallback;
+    private readonly _callback: ArticleCallback | undefined;
     private readonly _readability: ReadabilityLike;
     private readonly _chunks: Uint8Array[] = [];
 
@@ -36,7 +38,7 @@ export default class WritableStream extends Writable {
         chunk: string | Buffer | Uint8Array,
         encoding: BufferEncoding,
         callback: (error?: Error | null) => void,
-    ) {
+    ): void {
         if (typeof chunk === "string") {
             this._chunks.push(Buffer.from(chunk, encoding));
         } else {
@@ -45,7 +47,7 @@ export default class WritableStream extends Writable {
         callback();
     }
 
-    override _final(callback: (error?: Error | null) => void) {
+    override _final(callback: (error?: Error | null) => void): void {
         const input = Buffer.concat(this._chunks).toString();
 
         for (let skipLevel = 0; skipLevel < 4; skipLevel++) {

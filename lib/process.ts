@@ -1,20 +1,20 @@
 import { Parser } from "htmlparser2";
-import Readability from "../readability-sax";
-import type { ArticleResult, ReadabilitySettings } from "./types";
+
+import Readability from "../readability-sax.js";
+import type { ArticleResult, ReadabilitySettings } from "./types.js";
 
 /**
  * Parse HTML and return the extracted article.
- * @param data HTML source.
- * @param settings Readability settings.
- * @param skipLevel Initial skip level for fallback parsing passes.
+ * @param data - HTML source.
+ * @param settings - Readability settings.
+ * @param skipLevel - Initial skip level for fallback parsing passes.
+ * @returns The extracted article.
  */
 export default function process(
     data: string,
     settings: ReadabilitySettings,
-    skipLevel?: number,
+    skipLevel = 0,
 ): ArticleResult {
-    skipLevel ??= 0;
-
     const readable = new Readability(settings);
     const parser = new Parser(readable);
     let article: ArticleResult;

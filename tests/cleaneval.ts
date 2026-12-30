@@ -1,7 +1,9 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
+
 import { decodeHTML } from "entities";
-import { process as getReadableContent } from "../lib";
+
+import { process as getReadableContent } from "../lib/index.js";
 
 const directory = "/Users/felix/Downloads/CleanEval/";
 const input = `${directory}finalrun-input/`;

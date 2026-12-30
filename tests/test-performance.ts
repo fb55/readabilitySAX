@@ -1,16 +1,18 @@
 import fs from "node:fs";
-import { Parser } from "htmlparser2";
-import { process as processReadableContent } from "../lib";
-import Readability from "../readability-sax";
-import type { ReadabilitySettings } from "../lib/types";
 
-function benchmark(times: number, task: () => void) {
+import { Parser } from "htmlparser2";
+
+import { process as processReadableContent } from "../lib/index.js";
+import type { ReadabilitySettings } from "../lib/types.js";
+import Readability from "../readability-sax.js";
+
+function benchmark(times: number, task: () => void): number {
     const start = Date.now();
     while (times-- > 0) task();
     return Date.now() - start;
 }
 
-const processContent = function (data: string, settings: ReadabilitySettings) {
+function processContent(data: string, settings: ReadabilitySettings): void {
     const readable = new Readability(settings);
     const parser = new Parser(readable);
 
@@ -44,31 +46,29 @@ const processContent = function (data: string, settings: ReadabilitySettings) {
             processReadableContent(data, settings);
         }),
     );
-};
+}
 
 if (process.argv.length > 2) {
     console.log("connecting to:", process.argv[2]);
 
-    void (async () => {
-        try {
-            const response = await fetch(process.argv[2]);
-            if (!response.ok) {
-                throw new Error(
-                    `Failed to fetch ${process.argv[2]}: ${response.status}`,
-                );
-            }
-            const body = await response.text();
-            processContent(body, {
-                pageURL: response.url,
-            });
-        } catch (error: unknown) {
-            console.error(error);
-            process.exitCode = 1;
+    try {
+        const response = await fetch(process.argv[2]);
+        if (!response.ok) {
+            throw new Error(
+                `Failed to fetch ${process.argv[2]}: ${response.status}`,
+            );
         }
-    })();
+        const body = await response.text();
+        processContent(body, {
+            pageURL: response.url,
+        });
+    } catch (error: unknown) {
+        console.error(error);
+        process.exitCode = 1;
+    }
 } else {
     const file = fs.readFileSync(
-        `${__dirname}/../../tests/testpage.html`,
+        `${import.meta.dirname}/testpage.html`,
         "utf8",
     );
     processContent(file, {
